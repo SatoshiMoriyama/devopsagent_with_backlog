@@ -93,13 +93,17 @@ AWS DevOps AgentにBacklogのMCPサーバーを接続して、課題やWikiをDe
 
 ### MCPサーバー → Backlog API間
 
-- Backlog APIキーをLambdaの環境変数に設定（SSMパラメータから参照）
-- Lambda環境変数はKMSで暗号化される（デフォルト動作）
+- Backlog APIキーは SSM Parameter Store に **SecureString** 型で保存
+- Lambdaコンテナの entrypoint.mjs が起動時に AWS SDK で SSM から取得し、子プロセスの環境変数として公式MCPサーバーに渡す
+- Lambda関数の設定自体には APIキー が載らないため、`lambda:GetFunctionConfiguration` 権限を持つ者からも値は見えない
+- Lambda実行ロールには該当SSMパラメータの `GetParameter` 権限のみ付与（`grantRead`）
 
 ## 最終構成
 
 ```
-[DevOps Agent] --APIキー(x-api-key)--> [REST API Gateway] --> [Lambda (Web Adapter, buffered)] --> [公式MCPサーバー(mainビルド)] --> [Backlog API]
+[DevOps Agent] --APIキー(x-api-key)--> [REST API Gateway] --> [Lambda (Web Adapter, buffered)]
+    └─> [entrypoint.mjs] --(起動時取得)--> [SSM SecureString: BACKLOG_API_KEY]
+    └─> [公式MCPサーバー(mainビルド)] --> [Backlog API]
 ```
 
 ### 有効にしたツールセット
@@ -122,7 +126,14 @@ DevOps Agent側のAgent Spaceで読み取り専用ツールのみallowlistする
 
 ```bash
 aws ssm put-parameter --name /backlog-mcp/BACKLOG_DOMAIN --value "xxx.backlog.com" --type String
-aws ssm put-parameter --name /backlog-mcp/BACKLOG_API_KEY --value "your-backlog-key" --type String
+aws ssm put-parameter --name /backlog-mcp/BACKLOG_API_KEY --value "your-backlog-key" --type SecureString
+```
+
+※ すでに `String` 型で登録済みの場合は型変更不可のため、一度削除してから再登録する必要がある。
+
+```bash
+aws ssm delete-parameter --name /backlog-mcp/BACKLOG_API_KEY
+aws ssm put-parameter --name /backlog-mcp/BACKLOG_API_KEY --value "your-backlog-key" --type SecureString
 ```
 
 ### 2. CDKデプロイ
