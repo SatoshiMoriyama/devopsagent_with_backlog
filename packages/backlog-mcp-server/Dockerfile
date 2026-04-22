@@ -23,10 +23,10 @@ ENV AWS_LWA_PORT=3333
 ENV AWS_LWA_READINESS_CHECK_PATH=/mcp
 ENV AWS_LWA_READINESS_CHECK_PROTOCOL=tcp
 
+ENV AWS_LWA_INVOKE_MODE=response_stream
 ENV MCP_TRANSPORT=http
 ENV MCP_HTTP_HOST=0.0.0.0
 ENV MCP_HTTP_PORT=3333
 ENV MCP_HTTP_PATH=/mcp
-ENV MCP_HTTP_JSON_RESPONSE=true
 
 CMD ["node", "/entrypoint/entrypoint.mjs", "--enable-toolsets", "project", "issue", "wiki"]

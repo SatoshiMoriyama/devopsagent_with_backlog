@@ -28,7 +28,7 @@ export class BacklogMcpServerStack extends cdk.Stack {
         { parameterName: '/backlog-mcp/BACKLOG_API_KEY' },
       );
 
-    // Lambda関数 (公式MCPサーバー mainブランチビルド + Web Adapter)
+    // Lambda関数 (公式MCPサーバー v0.11.0 + Web Adapter)
     const backlogMcpFn = new lambda.DockerImageFunction(
       this,
       'BacklogMcpServer',
@@ -76,7 +76,9 @@ export class BacklogMcpServerStack extends cdk.Stack {
       },
     });
 
-    const integration = new apigateway.LambdaIntegration(backlogMcpFn);
+    const integration = new apigateway.LambdaIntegration(backlogMcpFn, {
+      responseTransferMode: apigateway.ResponseTransferMode.STREAM,
+    });
     const mcpResource = api.root.addResource('mcp');
     mcpResource.addMethod('POST', integration, { apiKeyRequired: true });
 

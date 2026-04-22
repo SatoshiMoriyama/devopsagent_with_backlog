@@ -11,8 +11,10 @@
     "cdk": "cdk",
     "synth": "cdk synth",
     "diff": "cdk diff",
-    "deploy": "cdk deploy --all",
-    "destroy": "cdk destroy --all",
+    "deploy": "cdk deploy",
+    "deploy:all": "cdk deploy --all",
+    "destroy": "cdk destroy",
+    "destroy:all": "cdk destroy --all",
     "bootstrap": "cdk bootstrap"
   },
   "devDependencies": {
@@ -26,6 +28,6 @@
   },
   "dependencies": {
     "aws-cdk-lib": "2.250.0",
-    "constructs": "^10.0.0"
+    "constructs": "^10.5.0"
   }
 }

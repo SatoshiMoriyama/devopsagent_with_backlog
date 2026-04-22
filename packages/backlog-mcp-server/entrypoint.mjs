@@ -8,7 +8,15 @@ const { Parameter } = await ssm.send(
     WithDecryption: true,
   }),
 );
-process.env.BACKLOG_API_KEY = Parameter.Value;
+const backlogApiKey = Parameter?.Value;
+
+if (!backlogApiKey) {
+  throw new Error(
+    'SSM parameter "/backlog-mcp/BACKLOG_API_KEY" could not be loaded or had no value.',
+  );
+}
+
+process.env.BACKLOG_API_KEY = backlogApiKey;
 
 const [, , ...args] = process.argv;
 const child = spawn('node', ['/app/build/index.js', ...args], {
