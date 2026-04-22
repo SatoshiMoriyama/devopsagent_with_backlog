@@ -1,12 +1,616 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`CdkStack スナップショットテスト 1`] = `
+exports[`BacklogMcpServerStack スナップショットテスト 1`] = `
 {
+  "Outputs": {
+    "ApiKeyId": {
+      "Description": "API Key ID",
+      "Value": {
+        "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+      },
+    },
+    "BacklogMcpApiEndpointA1B01264": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "BacklogMcpApi7DC2F710",
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region",
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "BacklogMcpApiDeploymentStageprod7A5D549B",
+            },
+            "/",
+          ],
+        ],
+      },
+    },
+    "McpEndpointUrl": {
+      "Description": "MCP endpoint URL",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "BacklogMcpApi7DC2F710",
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region",
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "BacklogMcpApiDeploymentStageprod7A5D549B",
+            },
+            "/mcp",
+          ],
+        ],
+      },
+    },
+  },
   "Parameters": {
     "BootstrapVersion": {
       "Default": "/cdk-bootstrap/hnb659fds/version",
       "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
       "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+    "SsmParameterValuebacklogmcpBACKLOGDOMAINC96584B6F00A464EAD1953AFF4B05118Parameter": {
+      "Default": "/backlog-mcp/BACKLOG_DOMAIN",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AWS679f53fac002430cb0da5b7982bd22872D164C4C": {
+      "DependsOn": [
+        "AWS679f53fac002430cb0da5b7982bd2287ServiceRoleC1EA0FF2",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "56f7467bbde8a5efebcf57ae9e460027607099bab9f844669dcf5d800172ee5a.zip",
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "AWS679f53fac002430cb0da5b7982bd2287ServiceRoleC1EA0FF2",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs22.x",
+        "Timeout": 120,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "AWS679f53fac002430cb0da5b7982bd2287ServiceRoleC1EA0FF2": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "BacklogMcpApi7DC2F710": {
+      "Properties": {
+        "ApiKeySourceType": "HEADER",
+        "Description": "API Gateway for Backlog MCP Server",
+        "Name": "Backlog MCP Server",
+      },
+      "Type": "AWS::ApiGateway::RestApi",
+    },
+    "BacklogMcpApiAccessLogs86B4C518": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "RetentionInDays": 30,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "BacklogMcpApiAccount6119C13E": {
+      "DeletionPolicy": "Retain",
+      "DependsOn": [
+        "BacklogMcpApi7DC2F710",
+      ],
+      "Properties": {
+        "CloudWatchRoleArn": {
+          "Fn::GetAtt": [
+            "BacklogMcpApiCloudWatchRole74426552",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ApiGateway::Account",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "BacklogMcpApiBacklogMcpApiKey63554A5D": {
+      "Properties": {
+        "Enabled": true,
+        "Name": "backlog-mcp-api-key",
+        "StageKeys": [
+          {
+            "RestApiId": {
+              "Ref": "BacklogMcpApi7DC2F710",
+            },
+            "StageName": {
+              "Ref": "BacklogMcpApiDeploymentStageprod7A5D549B",
+            },
+          },
+        ],
+      },
+      "Type": "AWS::ApiGateway::ApiKey",
+    },
+    "BacklogMcpApiBacklogMcpUsagePlanE697CC81": {
+      "Properties": {
+        "ApiStages": [
+          {
+            "ApiId": {
+              "Ref": "BacklogMcpApi7DC2F710",
+            },
+            "Stage": {
+              "Ref": "BacklogMcpApiDeploymentStageprod7A5D549B",
+            },
+            "Throttle": {},
+          },
+        ],
+        "Throttle": {
+          "BurstLimit": 20,
+          "RateLimit": 10,
+        },
+        "UsagePlanName": "backlog-mcp-usage-plan",
+      },
+      "Type": "AWS::ApiGateway::UsagePlan",
+    },
+    "BacklogMcpApiBacklogMcpUsagePlanUsagePlanKeyResourceTestStackBacklogMcpApiBacklogMcpApiKey0826D1FAB9AB1408": {
+      "Properties": {
+        "KeyId": {
+          "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+        },
+        "KeyType": "API_KEY",
+        "UsagePlanId": {
+          "Ref": "BacklogMcpApiBacklogMcpUsagePlanE697CC81",
+        },
+      },
+      "Type": "AWS::ApiGateway::UsagePlanKey",
+    },
+    "BacklogMcpApiCloudWatchRole74426552": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "BacklogMcpApiDeploymentE07E8A18c51c87df5704ad3fdcdfcfd648446c3d": {
+      "DependsOn": [
+        "BacklogMcpApimcpPOST6BB5D2CC",
+        "BacklogMcpApimcp3CA89493",
+      ],
+      "Metadata": {
+        "aws:cdk:do-not-refactor": true,
+      },
+      "Properties": {
+        "Description": "API Gateway for Backlog MCP Server",
+        "RestApiId": {
+          "Ref": "BacklogMcpApi7DC2F710",
+        },
+      },
+      "Type": "AWS::ApiGateway::Deployment",
+    },
+    "BacklogMcpApiDeploymentStageprod7A5D549B": {
+      "DependsOn": [
+        "BacklogMcpApiAccount6119C13E",
+      ],
+      "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "BacklogMcpApiAccessLogs86B4C518",
+              "Arn",
+            ],
+          },
+          "Format": "{"requestId":"$context.requestId","ip":"$context.identity.sourceIp","user":"$context.identity.user","caller":"$context.identity.caller","requestTime":"$context.requestTime","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","protocol":"$context.protocol","responseLength":"$context.responseLength"}",
+        },
+        "DeploymentId": {
+          "Ref": "BacklogMcpApiDeploymentE07E8A18c51c87df5704ad3fdcdfcfd648446c3d",
+        },
+        "RestApiId": {
+          "Ref": "BacklogMcpApi7DC2F710",
+        },
+        "StageName": "prod",
+      },
+      "Type": "AWS::ApiGateway::Stage",
+    },
+    "BacklogMcpApimcp3CA89493": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "BacklogMcpApi7DC2F710",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "mcp",
+        "RestApiId": {
+          "Ref": "BacklogMcpApi7DC2F710",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "BacklogMcpApimcpPOST6BB5D2CC": {
+      "Properties": {
+        "ApiKeyRequired": true,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "ResponseTransferMode": "STREAM",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2021-11-15/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "BacklogMcpServerFE8F94CF",
+                    "Arn",
+                  ],
+                },
+                "/response-streaming-invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "BacklogMcpApimcp3CA89493",
+        },
+        "RestApiId": {
+          "Ref": "BacklogMcpApi7DC2F710",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "BacklogMcpApimcpPOSTApiPermissionTestStackBacklogMcpApi48E17778POSTmcpF28B05ED": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "BacklogMcpServerFE8F94CF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "BacklogMcpApi7DC2F710",
+              },
+              "/",
+              {
+                "Ref": "BacklogMcpApiDeploymentStageprod7A5D549B",
+              },
+              "/POST/mcp",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "BacklogMcpApimcpPOSTApiPermissionTestTestStackBacklogMcpApi48E17778POSTmcp4DE3013B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "BacklogMcpServerFE8F94CF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "BacklogMcpApi7DC2F710",
+              },
+              "/test-invoke-stage/POST/mcp",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "BacklogMcpServerFE8F94CF": {
+      "DependsOn": [
+        "BacklogMcpServerServiceRoleDefaultPolicy13038024",
+        "BacklogMcpServerServiceRole16E0496D",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "ImageUri": {
+            "Fn::Sub": "\${AWS::AccountId}.dkr.ecr.\${AWS::Region}.\${AWS::URLSuffix}/cdk-hnb659fds-container-assets-\${AWS::AccountId}-\${AWS::Region}:833a3773bfd854517cf930635ad59887d291f4c0cd35c2bc05f568248440e089",
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "BACKLOG_DOMAIN": {
+              "Ref": "SsmParameterValuebacklogmcpBACKLOGDOMAINC96584B6F00A464EAD1953AFF4B05118Parameter",
+            },
+          },
+        },
+        "MemorySize": 1024,
+        "PackageType": "Image",
+        "Role": {
+          "Fn::GetAtt": [
+            "BacklogMcpServerServiceRole16E0496D",
+            "Arn",
+          ],
+        },
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "BacklogMcpServerServiceRole16E0496D": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "BacklogMcpServerServiceRoleDefaultPolicy13038024": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "ssm:DescribeParameters",
+                "ssm:GetParameters",
+                "ssm:GetParameter",
+                "ssm:GetParameterHistory",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ssm:",
+                    {
+                      "Ref": "AWS::Region",
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":parameter/backlog-mcp/BACKLOG_API_KEY",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "BacklogMcpServerServiceRoleDefaultPolicy13038024",
+        "Roles": [
+          {
+            "Ref": "BacklogMcpServerServiceRole16E0496D",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "GetApiKeyValueCustomResourcePolicy69637301": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "apigateway:GET",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:apigateway:",
+                    {
+                      "Ref": "AWS::Region",
+                    },
+                    "::/apikeys/",
+                    {
+                      "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+                    },
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "GetApiKeyValueCustomResourcePolicy69637301",
+        "Roles": [
+          {
+            "Ref": "AWS679f53fac002430cb0da5b7982bd2287ServiceRoleC1EA0FF2",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "GetApiKeyValueF3F31754": {
+      "DeletionPolicy": "Delete",
+      "DependsOn": [
+        "GetApiKeyValueCustomResourcePolicy69637301",
+      ],
+      "Properties": {
+        "Create": {
+          "Fn::Join": [
+            "",
+            [
+              "{"service":"APIGateway","action":"getApiKey","parameters":{"apiKey":"",
+              {
+                "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+              },
+              "","includeValue":true},"physicalResourceId":{"id":"",
+              {
+                "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+              },
+              ""}}",
+            ],
+          ],
+        },
+        "InstallLatestAwsSdk": true,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "AWS679f53fac002430cb0da5b7982bd22872D164C4C",
+            "Arn",
+          ],
+        },
+        "Update": {
+          "Fn::Join": [
+            "",
+            [
+              "{"service":"APIGateway","action":"getApiKey","parameters":{"apiKey":"",
+              {
+                "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+              },
+              "","includeValue":true},"physicalResourceId":{"id":"",
+              {
+                "Ref": "BacklogMcpApiBacklogMcpApiKey63554A5D",
+              },
+              ""}}",
+            ],
+          ],
+        },
+      },
+      "Type": "Custom::AWS",
+      "UpdateReplacePolicy": "Delete",
     },
   },
   "Rules": {
