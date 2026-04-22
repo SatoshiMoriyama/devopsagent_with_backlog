@@ -11,8 +11,8 @@
     "cdk": "cdk",
     "synth": "cdk synth",
     "diff": "cdk diff",
-    "deploy": "cdk deploy",
-    "destroy": "cdk destroy",
+    "deploy": "cdk deploy --all",
+    "destroy": "cdk destroy --all",
     "bootstrap": "cdk bootstrap"
   },
   "devDependencies": {
@@ -20,12 +20,12 @@
     "@types/node": "^24.10.1",
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
-    "aws-cdk": "2.1100.1",
+    "aws-cdk": "2.1118.2",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.232.1",
+    "aws-cdk-lib": "2.250.0",
     "constructs": "^10.0.0"
   }
 }

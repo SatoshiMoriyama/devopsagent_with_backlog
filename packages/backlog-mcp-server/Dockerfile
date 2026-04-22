@@ -1,10 +1,4 @@
-FROM node:22-slim AS build
-WORKDIR /app
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
-# HTTPトランスポート対応はまだリリースタグに含まれていないため、動作確認済みのコミットハッシュを固定
-RUN git clone https://github.com/nulab/backlog-mcp-server.git . && \
-    git checkout 0e5e0d73decd1363c330002215f95eb750bf12d2
-RUN npm ci && npm run build && npm prune --omit=dev
+FROM ghcr.io/nulab/backlog-mcp-server:v0.11.0 AS mcp-server
 
 # entrypoint（SSMから BACKLOG_API_KEY を実行時取得）用の依存パッケージ
 FROM node:22-slim AS entrypoint-build
@@ -14,9 +8,9 @@ RUN npm install --omit=dev
 
 FROM node:22-slim
 WORKDIR /app
-COPY --from=build /app/build ./build
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./
+COPY --from=mcp-server /app/build ./build
+COPY --from=mcp-server /app/node_modules ./node_modules
+COPY --from=mcp-server /app/package.json ./
 
 COPY --from=entrypoint-build /entrypoint/node_modules /entrypoint/node_modules
 COPY entrypoint.mjs /entrypoint/entrypoint.mjs
